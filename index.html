@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f6f7f2" />
+    <meta name="description" content="Explore after-school classes and activities." />
+    <title>After School — Find your next thing</title>
+    <link rel="stylesheet" href="./src/styles.css?v=2026-12-01-2" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  </head>
+  <body data-page="home">
+    <div id="app" v-cloak>
+      <header class="topbar">
+        <a class="brand" href="#top" @click.prevent="returnToClasses" aria-label="After School home">
+          <span class="brand-mark"><i class="fa-solid fa-sparkles" aria-hidden="true"></i></span>
+          <span>after<span class="brand-light">school</span></span>
+        </a>
+        <div class="topbar-actions">
+          <nav class="header-links" aria-label="Main navigation">
+            <a href="#classes" @click.prevent="goToSection('classes')">Classes</a>
+            <a href="#about" @click.prevent="goToSection('about')">About us</a>
+          </nav>
+          <button class="cart-nav" type="button" @click="toggleCart" :disabled="page !== 'cart' && cartCount === 0" :aria-expanded="page === 'cart'">
+            <i :class="page === 'cart' ? 'fa-solid fa-arrow-left' : 'fa-solid fa-bag-shopping'" aria-hidden="true"></i>
+            <span>{{ page === 'cart' ? 'Classes' : 'Cart' }}</span>
+            <span class="cart-count">{{ cartCount }}</span>
+          </button>
+        </div>
+      </header>
+
+      <main id="top" class="page-shell" v-if="page === 'home'">
+        <section class="hero" aria-labelledby="page-title">
+          <div class="hero-copy">
+            <span class="hero-booking-pill"><i class="fa-solid fa-calendar-check" aria-hidden="true"></i> Short courses starting January &amp; February 2027</span>
+            <p class="eyebrow"><span class="eyebrow-line"></span> YOUR TIME, YOUR THING</p>
+            <h1 id="page-title">The best part<br />of the day <span>starts here.</span></h1>
+            <p class="hero-description">Find a class that sparks your curiosity, meet new people, and try something different after school.</p>
+            <a class="hero-link" href="#classes">Explore classes <i class="fa-solid fa-arrow-down" aria-hidden="true"></i></a>
+          </div>
+          <div class="hero-art" aria-hidden="true">
+            <div class="art-orbit orbit-one"></div>
+            <div class="art-orbit orbit-two"></div>
+            <div class="art-sun"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
+            <div class="art-note note-one"><i class="fa-solid fa-palette"></i></div>
+            <div class="art-note note-two"><i class="fa-solid fa-code"></i></div>
+            <div class="art-note note-three"><i class="fa-solid fa-music"></i></div>
+            <span class="art-caption">A little time<br />for you.</span>
+          </div>
+          <div class="hero-index"><span>01</span><span class="index-rule"></span><span>MAKE IT YOURS</span></div>
+        </section>
+
+        <section class="home-highlights" aria-label="Class booking highlights">
+          <article class="highlight-card">
+            <span class="highlight-icon highlight-lime"><i class="fa-solid fa-user-group" aria-hidden="true"></i></span>
+            <div><strong>5 places per course</strong><span>Small groups with room to learn.</span></div>
+            <span class="highlight-index">01</span>
+          </article>
+          <article class="highlight-card">
+            <span class="highlight-icon highlight-lilac"><i class="fa-solid fa-clock" aria-hidden="true"></i></span>
+            <div><strong>After-school hours</strong><span>Every class starts after 2 p.m.</span></div>
+            <span class="highlight-index">02</span>
+          </article>
+          <article class="highlight-card">
+            <span class="highlight-icon highlight-peach"><i class="fa-solid fa-calendar-days" aria-hidden="true"></i></span>
+            <div><strong>Find your course</strong><span>Eight weeks of learning together.</span></div>
+            <span class="highlight-index">03</span>
+          </article>
+        </section>
+
+        <section id="classes" class="classes-section" aria-labelledby="classes-title">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow"><span class="eyebrow-line"></span> THE LINE-UP</p>
+              <h2 id="classes-title">Find your <span>after-school</span> thing.</h2>
+            </div>
+            <p class="class-count" v-if="!isLoading && !errorMessage"><span>{{ visibleLessons.length.toString().padStart(2, '0') }}</span> classes to explore</p>
+          </div>
+
+          <div class="catalogue-tools" v-if="!isLoading && !errorMessage">
+            <form class="search-form" @submit.prevent="searchLessons">
+              <label class="search-field">
+                <span class="visually-hidden">Search classes</span>
+                <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                <input v-model="searchQuery" type="search" placeholder="Search classes or locations" />
+              </label>
+              <button class="search-button" type="submit" :disabled="isSearching">{{ isSearching ? 'Searching…' : 'Search' }}</button>
+            </form>
+            <label class="catalogue-select">
+              <span>Teacher</span>
+              <select v-model="selectedTeacher">
+                <option value="all">All teachers</option>
+                <option v-for="teacher in teacherOptions" :key="teacher" :value="teacher">{{ teacher }}</option>
+              </select>
+            </label>
+            <label class="catalogue-select">
+              <span>Sort by</span>
+              <select v-model="sortBy">
+                <option value="topic">Class name</option>
+                <option value="location">Location</option>
+                <option value="price">Price</option>
+                <option value="space">Spaces available</option>
+                <option value="startDate">Start date</option>
+              </select>
+            </label>
+            <label class="catalogue-select"><span>Direction</span><select v-model="sortDirection"><option value="asc">Ascending</option><option value="desc">Descending</option></select></label>
+            <button class="clear-filters" type="button" @click="clearFilters">Clear</button>
+          </div>
+          <p v-if="searchError" class="search-error" role="alert">{{ searchError }}</p>
+
+          <div v-if="isLoading" class="message-panel" role="status">
+            <span class="loader" aria-hidden="true"></span>
+            <p>Finding the latest classes…</p>
+          </div>
+          <div v-else-if="errorMessage" class="message-panel message-error" role="alert">
+            <span class="message-icon"><i class="fa-solid fa-cloud-arrow-down" aria-hidden="true"></i></span>
+            <div>
+              <h3>Classes aren’t loading yet</h3>
+              <p>{{ errorMessage }}</p>
+              <button class="retry-button" type="button" @click="loadLessons">Try again <i class="fa-solid fa-arrow-rotate-right" aria-hidden="true"></i></button>
+            </div>
+          </div>
+          <div v-else-if="lessons.length === 0" class="message-panel">
+            <span class="message-icon"><i class="fa-regular fa-calendar" aria-hidden="true"></i></span>
+            <div>
+              <h3>No classes to show</h3>
+              <p>The sample classes are in <code>express-app/seed.js</code>. Start the API and run <code>npm run seed</code> once if the database is empty.</p>
+            </div>
+          </div>
+          <div v-else-if="visibleLessons.length === 0" class="message-panel">
+            <span class="message-icon"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i></span>
+            <div>
+              <h3>No matching classes</h3>
+              <p>Try a different search or choose another teacher.</p>
+            </div>
+          </div>
+          <div v-else class="lesson-grid">
+            <article class="lesson-card" v-for="(lesson, index) in visibleLessons" :key="lesson._id">
+              <div class="card-topline">
+                <span class="card-number">{{ (index + 1).toString().padStart(2, '0') }}</span>
+                <span class="availability" :class="{ 'availability-low': availablePlaces(lesson) <= 2 }">
+                  <span class="availability-dot"></span>
+                  {{ availablePlaces(lesson) ? `${availablePlaces(lesson)} places left` : 'Full' }}
+                </span>
+              </div>
+              <div class="lesson-icon" :class="'tone-' + (index % 5)">
+                <i :class="lesson.icon || 'fa-solid fa-book-open'" aria-hidden="true"></i>
+              </div>
+              <div class="lesson-details">
+                <h3>{{ lesson.topic }}</h3>
+                <p class="lesson-location"><i class="fa-solid fa-location-dot" aria-hidden="true"></i>{{ lesson.location }}</p>
+                <p class="lesson-teacher" v-if="lesson.teacher"><i class="fa-solid fa-user" aria-hidden="true"></i>{{ lesson.teacher.firstName }} {{ lesson.teacher.lastName }}</p>
+                <p class="course-timing" v-if="lesson.schedule && lesson.schedule.length">{{ lesson.schedule[0].day }} · {{ formatTime(lesson.schedule[0].startTime) }}–{{ formatTime(lesson.schedule[0].endTime) }}<br />Starts {{ formatDateLabel(lesson.startDate) }} · {{ lesson.durationWeeks }} weeks</p>
+              </div>
+              <div class="card-footer">
+                <span class="price"><strong>{{ formatPrice(lesson.price) }}</strong><span>per course</span></span>
+                <button class="add-button" type="button" @click="addToCart(lesson)" :disabled="availablePlaces(lesson) === 0">
+                  Add class to cart <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                </button>
+              </div>
+            </article>
+          </div>
+          <p class="section-footnote"><span class="footnote-star">✳</span> Small groups, good energy, new skills.</p>
+        </section>
+
+        <section class="how-it-works" aria-labelledby="how-it-works-title">
+          <div class="how-it-works-heading">
+            <p class="eyebrow"><span class="eyebrow-line"></span> EASY AS ONE, TWO, THREE</p>
+            <h2 id="how-it-works-title">A little plan.<br /><span>A lot to look forward to.</span></h2>
+          </div>
+          <div class="how-steps">
+            <article class="how-step">
+              <span class="how-step-number">01</span>
+              <span class="how-step-icon"><i class="fa-solid fa-compass" aria-hidden="true"></i></span>
+              <h3>Find your thing</h3>
+              <p>Explore creative, active, and curious classes led by friendly teachers.</p>
+            </article>
+            <article class="how-step">
+              <span class="how-step-number">02</span>
+              <span class="how-step-icon"><i class="fa-regular fa-calendar-check" aria-hidden="true"></i></span>
+              <h3>Choose a course</h3>
+              <p>Find a time that works and add places to your cart.</p>
+            </article>
+            <article class="how-step">
+              <span class="how-step-number">03</span>
+              <span class="how-step-icon"><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i></span>
+              <h3>Make it official</h3>
+              <p>Review the course details in your cart and confirm your booking.</p>
+            </article>
+          </div>
+          <a class="how-cta" href="#classes">Find a class <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+        </section>
+
+        <section id="about" class="about-section" aria-labelledby="about-title">
+          <div class="about-intro">
+            <p class="eyebrow"><span class="eyebrow-line"></span> A LITTLE ABOUT US</p>
+            <h2 id="about-title">Big curiosity.<br /><span>Room to grow.</span></h2>
+            <p>After school is for discovering what you love. Our short courses bring together creativity, curiosity and a little bit of confidence, one class at a time.</p>
+            <a class="about-link" href="#classes">Explore the classes <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+          </div>
+          <div class="about-aside">
+            <div class="about-stat"><span class="about-stat-icon"><i class="fa-solid fa-sparkles" aria-hidden="true"></i></span><strong>2,000+</strong><span>learners supported · example figure</span></div>
+            <div class="about-values">
+              <article><i class="fa-solid fa-user-group" aria-hidden="true"></i><div><strong>Small-group learning</strong><p>Five places per course, with space to ask questions and get involved.</p></div></article>
+              <article><i class="fa-solid fa-book-open" aria-hidden="true"></i><div><strong>Made for curious minds</strong><p>Eight-week courses to explore new skills, step by step.</p></div></article>
+              <article><i class="fa-solid fa-certificate" aria-hidden="true"></i><div><strong>Tutor credentials</strong><p>Qualifications and safeguarding checks to be confirmed before publishing.</p></div></article>
+            </div>
+          </div>
+          <div class="about-experience">
+            <div class="about-experience-heading">
+              <p class="eyebrow"><span class="eyebrow-line"></span> THE AFTER-SCHOOL EXPERIENCE</p>
+              <h3>A little more than a class.</h3>
+              <p>From the space around you to the things you make, there's room to explore.</p>
+            </div>
+            <div class="experience-grid">
+              <article class="experience-card"><span class="experience-icon experience-lime"><i class="fa-solid fa-house" aria-hidden="true"></i></span><h4>Spaces for every interest</h4><p>Discover creative studios, learning labs, a music room and space to move, make and learn together.</p></article>
+              <article class="experience-card"><span class="experience-icon experience-lilac"><i class="fa-solid fa-shapes" aria-hidden="true"></i></span><h4>Things to try</h4><p>Make art, build robots, explore music, solve puzzles or find your voice through drama and languages.</p></article>
+              <article class="experience-card"><span class="experience-icon experience-peach"><i class="fa-solid fa-lightbulb" aria-hidden="true"></i></span><h4>Learn by doing</h4><p>Each week brings a chance to practise, ask questions and build on what you've discovered in a small group.</p></article>
+            </div>
+          </div>
+          <p class="about-disclaimer">Demo centre profile: the example learner figure is not a verified claim.</p>
+        </section>
+      </main>
+
+      <main v-else-if="page === 'confirmation'" class="page-shell cart-page-shell">
+        <button class="back-link" type="button" @click="returnToClasses"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Back to classes</button>
+        <section class="cart-page-header" aria-labelledby="confirmation-title">
+          <p class="eyebrow"><span class="eyebrow-line"></span> BOOKING SAVED</p>
+          <h1 id="confirmation-title">You're <span>booked.</span></h1>
+          <p v-if="confirmation">Your class booking is confirmed. No payment was taken.</p>
+          <p v-else>Your booking was submitted, but its summary could not be loaded. Please contact the class team with your booking details.</p>
+        </section>
+        <section v-if="confirmation" class="confirmation-panel" role="status" aria-live="polite">
+          <span class="confirmation-icon"><i class="fa-solid fa-check" aria-hidden="true"></i></span>
+          <div class="confirmation-copy">
+            <h3>Thanks, {{ confirmation.name }}.</h3>
+            <p>Your booking is saved for {{ confirmation.phone }}.</p>
+            <p v-if="confirmation.orderId" class="confirmation-reference">Booking reference · {{ confirmation.orderId }}</p>
+            <p v-if="checkoutMessage" class="checkout-message" role="status">{{ checkoutMessage }}</p>
+            <ul>
+              <li v-for="item in confirmation.items" :key="cartItemKey(item)">{{ item.topic }} · Starts {{ formatDateLabel(item.startDate) }} <span v-if="item.schedule && item.schedule.length">· {{ item.schedule[0].day }} {{ formatTime(item.schedule[0].startTime) }}–{{ formatTime(item.schedule[0].endTime) }}</span> · {{ item.quantity }} place(s) · {{ formatPrice(item.price * item.quantity) }}</li>
+            </ul>
+            <p class="order-total-row order-grand-total"><span>Booking total</span><strong>{{ formatPrice(confirmation.total) }}</strong></p>
+            <button class="checkout-button confirmation-return-button" type="button" @click="returnToClasses">Browse more classes <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button>
+          </div>
+        </section>
+      </main>
+
+      <main v-else class="page-shell cart-page-shell">
+        <section class="cart-page-header" aria-labelledby="cart-page-title">
+          <p class="eyebrow"><span class="eyebrow-line"></span> YOUR PICKS</p>
+          <h1 id="cart-page-title">Review your <span>booking.</span></h1>
+          <p>Check the course details and contact details before confirming. Cart places are not reserved until checkout.</p>
+        </section>
+
+        <section id="cart" class="cart-section" aria-labelledby="order-details-title">
+          <div class="cart-layout">
+            <div class="cart-items-panel">
+              <div v-if="cart.length === 0" class="cart-empty">
+                <span class="message-icon"><i class="fa-solid fa-bag-shopping" aria-hidden="true"></i></span>
+                <div>
+                  <h3>Your cart is empty</h3>
+                  <p>Choose a course, then come back here to review it.</p>
+                  <button class="retry-button" type="button" @click="returnToClasses">Browse classes <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button>
+                </div>
+              </div>
+              <article class="cart-item" v-for="item in cart" :key="cartItemKey(item)">
+                <span class="cart-item-icon"><i :class="item.lesson.icon || 'fa-solid fa-book-open'" aria-hidden="true"></i></span>
+                <div class="cart-item-details">
+                  <h3>{{ item.lesson.topic }}</h3>
+                  <p>{{ item.lesson.location }} · {{ item.quantity }} {{ item.quantity === 1 ? 'place' : 'places' }}</p>
+                  <p class="cart-session-date" v-if="item.lesson.schedule && item.lesson.schedule.length">{{ item.lesson.schedule[0].day }} · {{ formatTime(item.lesson.schedule[0].startTime) }}–{{ formatTime(item.lesson.schedule[0].endTime) }}<br />Starts {{ formatDateLabel(item.lesson.startDate) }} · {{ item.lesson.durationWeeks }} weeks</p>
+                  <span>{{ formatPrice(item.lesson.price) }} per place</span>
+                </div>
+                <strong class="cart-line-total">{{ formatPrice(Number(item.lesson.price) * item.quantity) }}</strong>
+                <div class="cart-item-actions">
+                  <button class="remove-button" type="button" @click="removeFromCart(item)" :disabled="isSubmitting" :aria-label="'Remove ' + item.lesson.topic + ' from cart'">
+                    <i class="fa-regular fa-trash-can" aria-hidden="true"></i><span>Remove</span>
+                  </button>
+                </div>
+              </article>
+            </div>
+
+            <aside class="checkout-panel" aria-labelledby="order-details-title">
+              <div class="checkout-heading">
+                <div>
+                  <p class="eyebrow"><span class="eyebrow-line"></span> CHECKOUT</p>
+                  <h2 id="order-details-title">Order details</h2>
+                </div>
+                <span class="checkout-lock"><i class="fa-solid fa-receipt" aria-hidden="true"></i></span>
+              </div>
+              <div class="order-total-row"><span>Places</span><strong>{{ cartCount }}</strong></div>
+              <div class="order-total-row order-grand-total"><span>Order total</span><strong>{{ formatPrice(cartTotal) }}</strong></div>
+
+              <div class="payment-choices" aria-label="Demo payment options">
+                <span>Payment options · demo only</span>
+                <div>
+                  <button type="button" class="demo-payment apple-pay-button" @click="showPaymentNotice('Apple Pay')"><i class="fa-brands fa-apple-pay" aria-hidden="true"></i><span>Apple Pay</span></button>
+                  <button type="button" class="demo-payment visa-button" @click="showPaymentNotice('Visa')"><i class="fa-brands fa-cc-visa" aria-hidden="true"></i><span>Card</span></button>
+                </div>
+              </div>
+              <p v-if="paymentNotice" class="payment-notice-text" role="status">{{ paymentNotice }}</p>
+              <p class="payment-note" role="note"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> These are visual demo buttons only. No payment is processed and no card details should be entered.</p>
+
+              <form class="customer-form" @submit.prevent="submitOrder">
+                <h3>Customer details</h3>
+                <label for="customer-name">First name</label>
+                <input id="customer-name" v-model.trim="customerName" type="text" name="name" autocomplete="given-name" pattern="[A-Za-z]+" title="Use letters only, with no spaces." :disabled="isSubmitting" required />
+                <p class="field-hint">Use letters only, with no spaces.</p>
+                <label for="customer-phone">Phone number</label>
+                <input id="customer-phone" v-model.trim="customerPhone" type="text" name="phone" inputmode="numeric" autocomplete="tel" pattern="[0-9]+" title="Use digits only." :disabled="isSubmitting" required />
+                <p class="field-hint">Use digits only, including your country code if needed.</p>
+                <p v-if="checkoutError" class="checkout-message checkout-error" role="alert">{{ checkoutError }}</p>
+                <p v-if="checkoutMessage" class="checkout-message" role="status">{{ checkoutMessage }}</p>
+                <button class="checkout-button" type="submit" :disabled="!canCheckout">
+                  {{ isSubmitting ? 'Submitting…' : 'Confirm booking' }} <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                </button>
+              </form>
+            </aside>
+          </div>
+
+        </section>
+      </main>
+
+      <footer class="site-footer page-shell">
+        <a class="brand footer-brand" href="#top" @click.prevent="returnToClasses" aria-label="After School home"><span class="brand-mark"><i class="fa-solid fa-sparkles" aria-hidden="true"></i></span><span>after<span class="brand-light">school</span></span></a>
+        <p>Make room for curiosity.</p>
+        <nav class="footer-links" aria-label="Footer navigation"><a href="#classes" @click.prevent="goToSection('classes')">Classes</a><a href="#about" @click.prevent="goToSection('about')">About us</a><a href="#top" class="back-to-top" @click.prevent="returnToClasses">Back to top <i class="fa-solid fa-arrow-up" aria-hidden="true"></i></a></nav>
+      </footer>
+      <div v-if="toastMessage" class="booking-toast" role="status" aria-live="polite"><i class="fa-solid fa-circle-check" aria-hidden="true"></i>{{ toastMessage }}</div>
+    </div>
+    <script src="https://unpkg.com/vue@3.4.21/dist/vue.global.prod.js"></script>
+    <script src="./src/app.js?v=2026-12-01-1"></script>
+  </body>
+</html>
