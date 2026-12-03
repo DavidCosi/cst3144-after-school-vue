@@ -11,6 +11,7 @@
   </head>
   <body data-page="home">
     <div id="app" v-cloak>
+      <!-- top navigation and cart button -->
       <header class="topbar">
         <a class="brand" href="#top" @click.prevent="returnToClasses" aria-label="After School home">
           <span class="brand-mark"><i class="fa-solid fa-sparkles" aria-hidden="true"></i></span>
@@ -68,6 +69,7 @@
           </article>
         </section>
 
+        <!-- lesson catalogue and filters -->
         <section id="classes" class="classes-section" aria-labelledby="classes-title">
           <div class="section-heading">
             <div>
@@ -247,12 +249,7 @@
       </main>
 
       <main v-else class="page-shell cart-page-shell">
-        <section class="cart-page-header" aria-labelledby="cart-page-title">
-          <p class="eyebrow"><span class="eyebrow-line"></span> YOUR PICKS</p>
-          <h1 id="cart-page-title">Review your <span>booking.</span></h1>
-          <p>Check the course details and contact details before confirming. Cart places are not reserved until checkout.</p>
-        </section>
-
+        <!-- cart items and checkout form -->
         <section id="cart" class="cart-section" aria-labelledby="order-details-title">
           <div class="cart-layout">
             <div class="cart-items-panel">
@@ -329,7 +326,7 @@
       </footer>
       <div v-if="toastMessage" class="booking-toast" role="status" aria-live="polite"><i class="fa-solid fa-circle-check" aria-hidden="true"></i>{{ toastMessage }}</div>
     </div>
-    <script src="https://unpkg.com/vue@3.4.21/dist/vue.global.prod.js"></script>
-    <script src="./src/app.js?v=2026-12-01-1"></script>
+    <script src="https://unpkg.com/vue@2.7.8/dist/vue.js"></script>
+    <script src="./src/app.js?v=2026-12-02-1"></script>
   </body>
 </html>

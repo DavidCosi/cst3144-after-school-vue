@@ -1,3 +1,4 @@
+// api address and cart storage key
 const API_BASE_URL = 'http://localhost:3000';
 const CART_STORAGE_KEY = 'afterSchoolCourseCart';
 
@@ -10,43 +11,91 @@ function readSavedCart() {
   }
 }
 
-const { createApp } = Vue;
-
-createApp({
-  data() {
-    return {
-      lessons: [], searchResults: null, cart: readSavedCart(), page: 'home',
-      isLoading: true, isSearching: false, isSubmitting: false, errorMessage: '', searchError: '',
-      checkoutError: '', checkoutMessage: '', paymentNotice: '', toastMessage: '', toastTimer: null,
-      searchQuery: '', selectedTeacher: 'all', sortBy: 'topic', sortDirection: 'asc',
-      customerName: '', customerPhone: '', confirmation: null
-    };
-  },
+// create the vue app and store page data
+var webstore = new Vue({
+  el: '#app',
+  data: {
+    lessons: [],
+    searchResults: null,
+    cart: readSavedCart(),
+    page: 'home',
+    isLoading: true,
+    isSearching: false,
+    isSubmitting: false,
+    errorMessage: '',
+    searchError: '',
+    checkoutError: '',
+    checkoutMessage: '',
+    paymentNotice: '',
+    toastMessage: '',
+    toastTimer: null,
+    searchQuery: '',
+    selectedTeacher: 'all',
+    sortBy: 'topic',
+    sortDirection: 'asc',
+    customerName: '',
+    customerPhone: '',
+    confirmation: null
+    }, 
+  // values calculated from the lesson and cart data
   computed: {
-    cartCount() { return this.cart.reduce((total, item) => total + item.quantity, 0); },
-    cartTotal() { return this.cart.reduce((total, item) => total + Number(item.lesson.price) * item.quantity, 0); },
-    canCheckout() { return this.cart.length > 0 && !this.isSubmitting && /^[A-Za-z]+$/.test(this.customerName) && /^\d+$/.test(this.customerPhone); },
+    // total number of items in the cart
+    cartCount() {
+      let total = 0;
+      for (const item of this.cart) {
+        total += item.quantity;
+      }
+      return total;
+    },
+    // total price of items in the cart
+    cartTotal() {
+      let total = 0;
+      for (const item of this.cart) {
+        total += Number(item.lesson.price) * item.quantity;
+      }
+      return total;
+    },
+    // checkout button enabled when cart is not empty, not submitting, and name/phone are valid
+    canCheckout() {
+      const validName = /^[A-Za-z]+$/.test(this.customerName);
+      const validPhone = /^\d+$/.test(this.customerPhone);
+      return this.cart.length > 0 && !this.isSubmitting && validName && validPhone;
+    },
+    // unique and sorted list of teacher names for filtering lessons
     teacherOptions() {
       return [...new Set(this.lessons.filter((lesson) => lesson.teacher).map((lesson) => `${lesson.teacher.firstName} ${lesson.teacher.lastName}`.trim()))].sort();
     },
+    // lessons visible on the current page, filtered and sorted by user preferences
     visibleLessons() {
       const source = this.searchResults === null ? this.lessons : this.searchResults;
-      return source.filter((lesson) => this.selectedTeacher === 'all' || (lesson.teacher && `${lesson.teacher.firstName} ${lesson.teacher.lastName}`.trim() === this.selectedTeacher)).slice().sort((first, second) => {
+      const filtered = source.filter((lesson) => this.selectedTeacher === 'all' || (lesson.teacher && `${lesson.teacher.firstName} ${lesson.teacher.lastName}`.trim() === this.selectedTeacher));
+      return filtered.slice().sort((first, second) => {
         const firstValue = this.sortBy === 'space' ? this.availablePlaces(first) : first[this.sortBy];
         const secondValue = this.sortBy === 'space' ? this.availablePlaces(second) : second[this.sortBy];
-        const result = typeof firstValue === 'number' && typeof secondValue === 'number' ? firstValue - secondValue : String(firstValue || '').localeCompare(String(secondValue || ''), undefined, { sensitivity: 'base' });
+        let result;
+        if (typeof firstValue === 'number' && typeof secondValue === 'number') {
+          result = firstValue - secondValue;
+        } else {
+          result = String(firstValue || '').localeCompare(String(secondValue || ''), undefined, { sensitivity: 'base' });
+        }
         return this.sortDirection === 'desc' ? -result : result;
       });
     }
   },
-  mounted() { this.loadLessons(); },
+  mounted() {
+    this.loadLessons();
+  },
+  // functions for loading data, cart actions and checkout
   methods: {
     toggleCart() {
       if (this.page !== 'cart' && !this.cartCount) return;
       this.page = this.page === 'cart' ? 'home' : 'cart';
       window.scrollTo(0, 0);
     },
-    returnToClasses() { this.page = 'home'; window.scrollTo(0, 0); },
+    returnToClasses() {
+      this.page = 'home';
+      window.scrollTo(0, 0);
+    },
     async goToSection(sectionId) {
       this.page = 'home';
       await this.$nextTick();
@@ -64,20 +113,35 @@ createApp({
         this.saveCart();
       } catch (error) {
         this.errorMessage = 'Could not reach the API at localhost:3000. Start Express, then try again.';
-      } finally { this.isLoading = false; }
+      } finally {
+        this.isLoading = false;
+      }
     },
     async searchLessons() {
       this.searchError = '';
-      if (!this.searchQuery.trim()) { this.searchResults = null; return; }
+      if (!this.searchQuery.trim()) {
+        this.searchResults = null;
+        return;
+      }
       this.isSearching = true;
       try {
         const response = await fetch(`${API_BASE_URL}/search?q=${encodeURIComponent(this.searchQuery.trim())}`);
         if (!response.ok) throw new Error('The search request failed. Try again.');
         this.searchResults = await response.json();
-      } catch (error) { this.searchError = error.message; }
-      finally { this.isSearching = false; }
+      } catch (error) {
+        this.searchError = error.message;
+      } finally {
+        this.isSearching = false;
+      }
     },
-    clearFilters() { this.searchQuery = ''; this.searchResults = null; this.selectedTeacher = 'all'; this.sortBy = 'topic'; this.sortDirection = 'asc'; this.searchError = ''; },
+    clearFilters() {
+      this.searchQuery = '';
+      this.searchResults = null;
+      this.selectedTeacher = 'all';
+      this.sortBy = 'topic';
+      this.sortDirection = 'asc';
+      this.searchError = '';
+    },
     availablePlaces(lesson) {
       const latest = this.lessons.find((item) => item._id === lesson._id) || lesson;
       const inCart = this.cart.filter((item) => item.lesson._id === lesson._id).reduce((sum, item) => sum + item.quantity, 0);
@@ -86,55 +150,115 @@ createApp({
     addToCart(lesson) {
       if (this.availablePlaces(lesson) <= 0) return;
       const saved = this.cart.find((item) => item.lesson._id === lesson._id);
-      if (saved) saved.quantity += 1;
-      else this.cart.push({ lesson, quantity: 1 });
+      if (saved) {
+        saved.quantity += 1;
+      } else {
+        this.cart.push({ lesson, quantity: 1 });
+      }
       this.saveCart();
       this.showToast(`${lesson.topic} added to your cart. Places are confirmed at checkout.`);
     },
-    removeFromCart(cartItem) { this.cart = this.cart.filter((item) => item !== cartItem); this.checkoutError = ''; this.saveCart(); },
-    saveCart() {
-      try { window.localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(this.cart)); }
-      catch (error) { this.checkoutError = 'Your browser could not save the cart. Keep this page open.'; }
+    removeFromCart(cartItem) {
+      this.cart = this.cart.filter((item) => item !== cartItem);
+      this.checkoutError = '';
+      this.saveCart();
     },
-    cartItemKey(item) { return item.lessonId || item.lesson?._id || item.topic; },
-    formatPrice(amount) { return `£${Number(amount).toFixed(2)}`; },
+    saveCart() {
+      try {
+        window.localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(this.cart));
+      } catch (error) {
+        this.checkoutError = 'Your browser could not save the cart. Keep this page open.';
+      }
+    },
+    cartItemKey(item) {
+      return item.lessonId || item.lesson?._id || item.topic;
+    },
+    formatPrice(amount) {
+      return `£${Number(amount).toFixed(2)}`;
+    },
     formatTime(time) {
       if (!time) return '';
       const [hours, minutes] = time.split(':').map(Number);
-      const date = new Date(); date.setHours(hours, minutes, 0, 0);
+      const date = new Date();
+      date.setHours(hours, minutes, 0, 0);
       return date.toLocaleTimeString('en-GB', { hour: 'numeric', minute: '2-digit' });
     },
     formatDateLabel(value) {
       return value ? new Date(`${value}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }) : '';
     },
-    getImageUrl(imagePath) { return !imagePath ? '' : imagePath.startsWith('http') ? imagePath : `${API_BASE_URL}${imagePath.startsWith('/') ? imagePath : `/${imagePath}`}`; },
-    showToast(message) { this.toastMessage = message; window.clearTimeout(this.toastTimer); this.toastTimer = window.setTimeout(() => { this.toastMessage = ''; }, 4200); },
-    showPaymentNotice(method) { this.paymentNotice = `${method} is a visual demo only; no payment is taken.`; },
+    getImageUrl(imagePath) {
+      if (!imagePath) return '';
+      if (imagePath.startsWith('http')) return imagePath;
+      return `${API_BASE_URL}${imagePath.startsWith('/') ? imagePath : `/${imagePath}`}`;
+    },
+    showToast(message) {
+      this.toastMessage = message;
+      window.clearTimeout(this.toastTimer);
+      this.toastTimer = window.setTimeout(() => { this.toastMessage = ''; }, 4200);
+    },
+    showPaymentNotice(method) {
+      this.paymentNotice = `${method} is a visual demo only; no payment is taken.`;
+    },
+    // API methods for server communication
     async submitOrder() {
       if (!this.canCheckout) return;
       this.checkoutError = '';
       this.isSubmitting = true;
       const orderDetails = {
-        name: this.customerName, phone: this.customerPhone,
-        items: this.cart.map((item) => ({ lessonId: item.lesson._id, topic: item.lesson.topic, price: Number(item.lesson.price), quantity: item.quantity, startDate: item.lesson.startDate, schedule: item.lesson.schedule }))
+        name: this.customerName,
+        phone: this.customerPhone,
+        items: this.cart.map((item) => ({
+          lessonId: item.lesson._id,
+          topic: item.lesson.topic,
+          price: Number(item.lesson.price),
+          quantity: item.quantity,
+          startDate: item.lesson.startDate,
+          schedule: item.lesson.schedule
+        }))
       };
       try {
-        const response = await fetch(`${API_BASE_URL}/orders`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: orderDetails.name, phone: orderDetails.phone, lessons: orderDetails.items.map((item) => ({ lessonId: item.lessonId, spaces: item.quantity })) }) });
+        const response = await fetch(`${API_BASE_URL}/orders`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            name: orderDetails.name,
+            phone: orderDetails.phone,
+            lessons: orderDetails.items.map((item) => ({ lessonId: item.lessonId, spaces: item.quantity }))
+          })
+        });
         const result = await response.json().catch(() => ({}));
         if (!response.ok) throw new Error(result.error || 'The booking could not be saved. Try again.');
-        this.confirmation = { ...orderDetails, total: orderDetails.items.reduce((sum, item) => sum + item.price * item.quantity, 0), orderId: result.orderId };
+        this.confirmation = {
+          ...orderDetails,
+          total: orderDetails.items.reduce((sum, item) => sum + item.price * item.quantity, 0),
+          orderId: result.orderId
+        };
         this.page = 'confirmation';
         this.cart = [];
         this.saveCart();
-        this.customerName = ''; this.customerPhone = '';
+        this.customerName = '';
+        this.customerPhone = '';
         this.showToast('Your booking is confirmed.');
-        const syncResults = await Promise.all((result.spaceUpdates || []).map((update) => fetch(`${API_BASE_URL}/lessons/${update.lessonId}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ orderId: result.orderId }) }).then((syncResponse) => syncResponse.ok).catch(() => false)));
-        this.checkoutMessage = syncResults.some((success) => !success) ? 'Your booking is saved and availability is correct, but the lesson record could not be synchronised. Contact the site administrator.' : '';
+        this.checkoutMessage = '';
+        await Promise.all(orderDetails.items.map((item) => {
+          const latestLesson = this.lessons.find((lesson) => lesson._id === item.lessonId);
+          const remainingSpace = latestLesson
+            ? Math.max(0, Number(latestLesson.space) - item.quantity)
+            : 0;
+
+          return fetch(`${API_BASE_URL}/lessons/${item.lessonId}`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ space: remainingSpace })
+          });
+        }));
         await this.loadLessons();
       } catch (error) {
         this.checkoutError = error.message || 'The booking could not be saved. Try again.';
         await this.loadLessons();
-      } finally { this.isSubmitting = false; }
+      } finally {
+        this.isSubmitting = false;
+      }
     }
   }
-}).mount('#app');
+});
