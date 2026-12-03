@@ -1,5 +1,5 @@
 // api address and cart storage key
-const API_BASE_URL = 'http://localhost:3000';
+const API_BASE_URL = 'https://m00979561-after-school.onrender.com';
 const CART_STORAGE_KEY = 'afterSchoolCourseCart';
 
 function readSavedCart() {
@@ -112,7 +112,7 @@ var webstore = new Vue({
         this.cart = this.cart.map((item) => ({ ...item, lesson: this.lessons.find((lesson) => lesson._id === item.lesson._id) || item.lesson }));
         this.saveCart();
       } catch (error) {
-        this.errorMessage = 'Could not reach the API at localhost:3000. Start Express, then try again.';
+        this.errorMessage = 'Could not reach the API. Please try again in a moment.';
       } finally {
         this.isLoading = false;
       }
