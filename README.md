@@ -1,17 +1,38 @@
-# Vue app
+# Vue After-School Frontend
 
-This is the Vue 3 front end for the CST3144 after-school booking coursework. It follows the class examples for Vue `data`, `methods`, `computed`, `v-for`, `v-on:click`, `v-bind:disabled`, `v-model`, and browser `fetch()`. The entire front end is in one `index.html` page; the cart and checkout view toggles in place when the cart button is clicked. A small `localStorage` helper keeps cart items when switching views.
+Vue 2.7.8 frontend for the CST3144 after-school coursework.
+
+## Live links
+
+- Vue GitHub repository: https://github.com/DavidCosi/cst3144-after-school-vue
+- GitHub Pages app: https://davidcosi.github.io/cst3144-after-school-vue/
+- Express GitHub repository: https://github.com/DavidCosi/cst3144-after-school-express
+- Render API: https://m00979561-after-school.onrender.com
+- Render lessons route: https://m00979561-after-school.onrender.com/lessons
 
 ## Run locally
 
-Start the Express API in one terminal. In a second terminal, from this folder, run `python3 -m http.server 8080`, then visit `http://localhost:8080`. Before publishing, update `API_BASE_URL` near the top of `src/app.js` to the Render API address.
+1. Start the Express API on port 3000.
+2. In this folder, run `python3 -m http.server 8080`.
+3. Open `http://localhost:8080`.
 
-## GitHub Pages
+The Vue app uses `API_BASE_URL = 'http://localhost:3000'` locally. It is changed to the Render HTTPS URL for GitHub Pages.
 
-The page is a static site, so publish the contents of this folder from the repository's `main` branch and root folder in the repository's Pages settings. The included `.nojekyll` file prevents Jekyll processing.
+## Features
 
-The lesson view searches courses through `GET /search`, filters by teacher, and sorts class name, location, price, places, or start date in either direction. Course cards show the schedule and add places directly to the cart. The header links navigate to the classes and the About Us section. The ten sample courses start in January or February 2027, each with a non-overlapping weekly slot after 2 p.m. for eight weeks. The About Us learner figure is an example; tutor credentials are not verified.
+- Vue instance using `new Vue({ el: '#app', data, computed, mounted, methods })`.
+- Ten lessons displayed with `v-for`.
+- Search through `GET /search`.
+- Filter by teacher.
+- Sort class name, location, price, spaces or start date in ascending or descending order.
+- Add lessons to the cart and remove them again.
+- Cart count and total calculate in Vue computed properties.
+- Checkout validates letters-only name and digits-only phone fields.
+- `POST /orders` saves the booking.
+- `PUT /lessons/:id` updates the lesson's remaining places after checkout.
+- Browser `fetch()` is used for API requests.
+- `localStorage` preserves cart items in the browser.
 
-Add a course directly to the cart; repeated clicks add places. The displayed availability subtracts the current browser cart immediately and restores it when an item is removed. Places are reserved globally only on checkout. `POST /orders` updates course stock atomically; after success, `PUT /lessons/:id` syncs the current stock into the lesson record. The confirmation shows the course, start date, time, booking reference, and total. Old date-based carts remain stored separately and are not converted automatically.
+## Deployment
 
-Courses cost between £300 and £500. Apple Pay and Visa buttons are visual demo controls only; they do not process payments or collect card numbers. Do not enter real payment details.
+GitHub Pages deploys this repository from the `main` branch and repository root. The public frontend calls the Render API through HTTPS.
