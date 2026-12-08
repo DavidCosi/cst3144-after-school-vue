@@ -1,0 +1,7 @@
+/* Illustrative images for the About Us section. */
+.about-photo-grid { grid-column: 1 / -1; display: grid; grid-template-columns: 1.45fr 1fr; gap: 12px; }
+.about-photo { position: relative; height: 280px; margin: 0; overflow: hidden; border-radius: 20px; background: #e5efbd; }
+.about-photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.about-photo:not(.about-photo-wide) img { object-position: center 68%; }
+.about-photo figcaption { position: absolute; left: 16px; bottom: 16px; padding: 9px 13px; border-radius: 30px; background: rgba(255, 255, 255, .94); color: #354633; font-size: 11px; font-weight: 700; }
+@media (max-width: 560px) { .about-photo-grid { grid-template-columns: 1fr; } .about-photo { height: 215px; } }
