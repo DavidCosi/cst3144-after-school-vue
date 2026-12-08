@@ -8,6 +8,7 @@
     <title>After School — Find your next thing</title>
     <link rel="stylesheet" href="./src/styles.css?v=2026-12-01-2" />
     <link rel="stylesheet" href="./src/about-photos.css" />
+    <link rel="stylesheet" href="./src/class-photos.css" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
   </head>
   <body data-page="home">
@@ -139,6 +140,7 @@
           </div>
           <div v-else class="lesson-grid">
             <article class="lesson-card" v-for="(lesson, index) in visibleLessons" :key="lesson._id">
+              <img class="class-photo" :src="getClassPhoto(lesson.topic)" :alt="'Illustrative photo for ' + lesson.topic" width="900" height="600" loading="lazy" />
               <div class="card-topline">
                 <span class="card-number">{{ (index + 1).toString().padStart(2, '0') }}</span>
                 <span class="availability" :class="{ 'availability-low': availablePlaces(lesson) <= 2 }">
@@ -273,7 +275,10 @@
                 </div>
               </div>
               <article class="cart-item" v-for="item in cart" :key="cartItemKey(item)">
-                <span class="cart-item-icon"><i :class="item.lesson.icon || 'fa-solid fa-book-open'" aria-hidden="true"></i></span>
+                <span class="cart-item-media">
+                  <img class="cart-item-photo" :src="getClassPhoto(item.lesson.topic)" alt="" width="56" height="56" />
+                  <span class="cart-item-icon"><i :class="item.lesson.icon || 'fa-solid fa-book-open'" aria-hidden="true"></i></span>
+                </span>
                 <div class="cart-item-details">
                   <h3>{{ item.lesson.topic }}</h3>
                   <p>{{ item.lesson.location }} · {{ item.quantity }} {{ item.quantity === 1 ? 'place' : 'places' }}</p>
@@ -338,6 +343,6 @@
       <div v-if="toastMessage" class="booking-toast" role="status" aria-live="polite"><i class="fa-solid fa-circle-check" aria-hidden="true"></i>{{ toastMessage }}</div>
     </div>
     <script src="https://unpkg.com/vue@2.7.8/dist/vue.js"></script>
-    <script src="./src/app.js?v=2026-12-02-1"></script>
+    <script src="./src/app.js?v=2026-12-09-photos"></script>
   </body>
 </html>

@@ -2,6 +2,20 @@
 const API_BASE_URL = 'https://m00979561-after-school.onrender.com';
 const CART_STORAGE_KEY = 'afterSchoolCourseCart';
 
+// Use local, illustrative photos so GitHub Pages does not depend on the API for them.
+const CLASS_PHOTOS = {
+  art: 'class-art.jpg',
+  chess: 'class-chess.jpg',
+  coding: 'class-coding.jpg',
+  dance: 'class-dance.jpg',
+  drama: 'class-drama.jpg',
+  french: 'class-french.jpg',
+  maths: 'class-maths.jpg',
+  music: 'class-music.jpg',
+  robotics: 'robotics-activity.jpg',
+  science: 'class-science.jpg'
+};
+
 function readSavedCart() {
   try {
     const cart = JSON.parse(window.localStorage.getItem(CART_STORAGE_KEY) || '[]');
@@ -185,6 +199,13 @@ var webstore = new Vue({
     },
     formatDateLabel(value) {
       return value ? new Date(`${value}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }) : '';
+    },
+    getClassPhoto(topic) {
+      const name = String(topic || '').trim().toLowerCase();
+      const photo = Object.prototype.hasOwnProperty.call(CLASS_PHOTOS, name)
+        ? CLASS_PHOTOS[name]
+        : 'creative-activity.jpg';
+      return `./images/${photo}`;
     },
     getImageUrl(imagePath) {
       if (!imagePath) return '';
