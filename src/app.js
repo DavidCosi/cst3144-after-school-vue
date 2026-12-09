@@ -248,7 +248,7 @@ var webstore = new Vue({
           })
         });
         const result = await response.json().catch(() => ({}));
-        if (!response.ok) throw new Error(result.error || 'The booking could not be saved. Try again.');
+        if (!response.ok) throw new Error(result.msg || result.error || 'The booking could not be saved. Try again.');
         this.confirmation = {
           ...orderDetails,
           total: orderDetails.items.reduce((sum, item) => sum + item.price * item.quantity, 0),
@@ -261,18 +261,14 @@ var webstore = new Vue({
         this.customerPhone = '';
         this.showToast('Your booking is confirmed.');
         this.checkoutMessage = '';
-        await Promise.all(orderDetails.items.map((item) => {
-          const latestLesson = this.lessons.find((lesson) => lesson._id === item.lessonId);
-          const remainingSpace = latestLesson
-            ? Math.max(0, Number(latestLesson.space) - item.quantity)
-            : 0;
-
-          return fetch(`${API_BASE_URL}/lessons/${item.lessonId}`, {
+        // POST already reserved the places. PUT only confirms the order; it never subtracts again.
+        await Promise.all(orderDetails.items.map((item) =>
+          fetch(`${API_BASE_URL}/lessons/${item.lessonId}`, {
             method: 'PUT',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ space: remainingSpace })
-          });
-        }));
+            body: JSON.stringify({ orderId: result.orderId })
+          }).catch(() => null)
+        ));
         await this.loadLessons();
       } catch (error) {
         this.checkoutError = error.message || 'The booking could not be saved. Try again.';
