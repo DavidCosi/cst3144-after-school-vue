@@ -1,38 +1,29 @@
-# Vue After-School Frontend
+# Vue frontend
 
-Vue 2.7.8 frontend for the CST3144 after-school coursework.
+this is the vue 2.7.8 front end for the after-school app.
 
-## Live links
+## links
 
-- Vue GitHub repository: https://github.com/DavidCosi/cst3144-after-school-vue
-- GitHub Pages app: https://davidcosi.github.io/cst3144-after-school-vue/
-- Express GitHub repository: https://github.com/DavidCosi/cst3144-after-school-express
-- Render API: https://m00979561-after-school.onrender.com
-- Render lessons route: https://m00979561-after-school.onrender.com/lessons
+- github repository: https://github.com/DavidCosi/cst3144-after-school-vue
+- live site: https://davidcosi.github.io/cst3144-after-school-vue/
+- express repository: https://github.com/DavidCosi/cst3144-after-school-express
+- api: https://m00979561-after-school.onrender.com
 
-## Run locally
+## run locally
 
-1. Start the Express API on port 3000.
-2. In this folder, run `python3 -m http.server 8080`.
-3. Open `http://localhost:8080`.
+1. start express on port 3000.
+2. run `python3 -m http.server 8080` in this folder.
+3. open `http://localhost:8080`.
 
-The Vue app uses `API_BASE_URL = 'http://localhost:3000'` locally. It is changed to the Render HTTPS URL for GitHub Pages.
+## features
 
-## Features
+- displays ten lessons with `v-for`.
+- searches lessons from the express api.
+- filters by teacher.
+- sorts by class, location, price or spaces.
+- adds and removes cart items.
+- checks name and phone values.
+- submits orders with `fetch()`.
+- saves cart items in the browser.
 
-- Vue instance using `new Vue({ el: '#app', data, computed, mounted, methods })`.
-- Ten lessons displayed with `v-for`.
-- Search through `GET /search`.
-- Filter by teacher.
-- Sort class name, location, price, spaces or start date in ascending or descending order.
-- Add lessons to the cart and remove them again.
-- Cart count and total calculate in Vue computed properties.
-- Checkout validates letters-only name and digits-only phone fields.
-- `POST /orders` saves the booking.
-- `PUT /lessons/:id` updates the lesson's remaining places after checkout.
-- Browser `fetch()` is used for API requests.
-- `localStorage` preserves cart items in the browser.
-
-## Deployment
-
-GitHub Pages deploys this repository from the `main` branch and repository root. The public frontend calls the Render API through HTTPS.
+`API_BASE_URL` in `src/app.js` points to the live Render api.
